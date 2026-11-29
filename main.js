@@ -722,7 +722,7 @@ const PANEL_PAGE = `<!doctype html><html><head><meta charset="utf-8"><style>
     <button id="sync">更新</button>
     <button id="open">Open Dashboard</button>
   </div>
-  <div id="ver">Vibe Usage Desktop <span class="ver-num"></span></div>
+  <div id="ver"><span class="ver-num"></span></div>
 </div><script>
   function renderPanel(o) {
     document.getElementById('label').textContent = o.label;
@@ -755,7 +755,7 @@ const PANEL_PAGE = `<!doctype html><html><head><meta charset="utf-8"><style>
     if (o.asOf) asof.textContent = '更新於 ' + o.asOf;
     const ver = document.getElementById('ver');
     ver.hidden = !o.version;
-    if (o.version) document.querySelector('#ver .ver-num').textContent = o.version;
+    if (o.version) document.querySelector('#ver .ver-num').textContent = 'v' + o.version;
     const bars = document.getElementById('bars');
     bars.textContent = '';
     const max = Math.max(...o.series.map((x) => x.v), 0.0001);
@@ -1078,8 +1078,9 @@ function refreshTrayMenu() {
 
 // --- About: the one place that answers "which build is this?" ---
 // package.json is the single source of truth; the packaged app exposes it as
-// app.getVersion(). The bundled CLI carries upstream's numbering (0.13.x), so
-// it is reported separately instead of being confused with the app build.
+// app.getVersion(). The bundled CLI carries upstream's numbering (0.13.x) and
+// that number does not move when the fork changes, so the vendored commit is
+// reported beside it — that is what distinguishes one build's CLI snapshot.
 function bundledCliVersion() {
   try {
     return JSON.parse(readFileSync(join(__dirname, 'cli', 'package.json'), 'utf-8')).version || null;
@@ -1088,10 +1089,26 @@ function bundledCliVersion() {
   }
 }
 
+function bundledCliCommit() {
+  try {
+    const ref = JSON.parse(readFileSync(join(__dirname, 'cli', 'vendor-ref.json'), 'utf-8')).commit;
+    return typeof ref === 'string' && ref.trim() ? ref.trim().slice(0, 7) : null;
+  } catch {
+    return null;
+  }
+}
+
+function platformLabel() {
+  const name = { darwin: 'macOS', win32: 'Windows', linux: 'Linux' }[process.platform] || process.platform;
+  return `${name} ${process.arch}`;
+}
+
 function aboutValues() {
   return {
     version: app.getVersion(),
+    platform: platformLabel(),
     cli: bundledCliVersion(),
+    cliCommit: bundledCliCommit(),
     electron: process.versions.electron,
     chromium: process.versions.chrome,
     node: process.versions.node,
@@ -1099,7 +1116,7 @@ function aboutValues() {
 }
 
 const ABOUT_W = 360;
-const ABOUT_H = 300;
+const ABOUT_H = 320;
 let aboutWin = null;
 
 // A small frameless panel rather than dialog.showMessageBox: the native alert

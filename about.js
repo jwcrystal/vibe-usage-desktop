@@ -10,18 +10,20 @@ function esc(value) {
 }
 
 // Plain-text block used by the Copy button and by bug reports.
-export function aboutText({ version, cli, electron, chromium, node }) {
+export function aboutText({ version, platform, cli, cliCommit, electron, chromium, node }) {
   return [
-    `版本 ${version}`,
-    cli ? `內嵌 CLI ${cli}` : null,
+    `版本 v${version}`,
+    cli ? `內嵌 CLI ${cli}${cliCommit ? ` (${cliCommit})` : ''}` : null,
+    platform ? `平台 ${platform}` : null,
     `Electron ${electron} · Chromium ${chromium} · Node ${node}`,
     REPO_URL,
   ].filter(Boolean).join('\n');
 }
 
-export function aboutHtml({ version, cli, electron, chromium, node, iconDataUrl }) {
+export function aboutHtml({ version, platform, cli, cliCommit, electron, chromium, node, iconDataUrl }) {
   const rows = [
-    ['內嵌 CLI', cli || '—'],
+    ['內嵌 CLI', cli ? `${cli}${cliCommit ? ` (${cliCommit})` : ''}` : '—'],
+    ['平台', platform || '—'],
     ['Electron', electron],
     ['Chromium', chromium],
     ['Node', node],
@@ -77,7 +79,7 @@ export function aboutHtml({ version, cli, electron, chromium, node, iconDataUrl 
     ${iconDataUrl ? `<img class="icon" src="${esc(iconDataUrl)}" alt="">` : ''}
     <div>
       <div class="name">Vibe Usage Desktop</div>
-      <div class="ver">版本 <b>${esc(version)}</b></div>
+      <div class="ver">版本 <b>v${esc(version)}</b></div>
     </div>
   </div>
   <div class="divider"></div>
