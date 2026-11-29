@@ -1,6 +1,6 @@
 {
   "$notes": "Local pricing table for vibe-usage-local. Prices are USD per 1M tokens. This is the '本地調價' core — edit freely. Each bucket's `model` string IS provider-qualified (e.g. accounts/fireworks/..., zai-org/...), so prices are keyed by the exact model string the user actually calls. Source: 'official' = verified against the provider's published price (Fireworks serverless/pricing.md, DeepInfra /v1/models metadata, OpenAI, DeepSeek, Kimi, MiniMax). 'models.dev' = current price from models.dev's provider catalog. 'openrouter' = from OpenRouter /api/v1/models, not yet verified. Local/GGUF models have NO API price and are intentionally absent (estimatedCost -> nil).",
-  "$verified": "2026-09-11 provider audit: DeepSeek V4.1 Flash — DeepInfra official page 0.20/0.006c/0.60; Fireworks models.dev catalog 0.22/0.007c/0.66. Bare DeepSeek official API entries removed because this installation does not use DeepSeek official API.",
+  "$verified": "2026-09-11 provider audit: DeepSeek V4.1 Flash — DeepInfra official page 0.20/0.006c/0.60; Fireworks models.dev catalog 0.22/0.007c/0.66. Bare DeepSeek official API entries removed because this installation does not use DeepSeek official API. 2026-11-29: OpenCode emits bare model ids, so `deepseek-v4.1-flash` (OpenCode Zen / Go list: 0.12/0.48, cache 0.0024) and `glm-5.4` (no published Z.ai API price yet; models.dev catalog rate that virgrid and tencent-token-plan both list: 1.2/4.2/0.3) are priced at their bare ids.",
   "models": {
     "accounts/fireworks/models/deepseek-v4-flash": { "input": 0.14, "output": 0.28, "cacheReadMtok": 0.028, "vendor": "fireworks", "source": "official" },
     "accounts/fireworks/models/deepseek-v4-flash-0731": { "input": 0.14, "output": 0.28, "cacheReadMtok": 0.028, "vendor": "fireworks", "source": "official" },
@@ -34,6 +34,7 @@
     "Qwen/Qwen3.8-Max": { "input": 1.65, "output": 4.951, "cacheReadMtok": 0.206, "vendor": "deepinfra", "source": "official" },
     "glm-5.3": { "input": 1.4, "output": 4.4, "cacheReadMtok": 0.26, "vendor": "zhipu", "source": "models.dev" },
     "glm-5.3-flash": { "input": 0.15, "output": 0.5, "cacheReadMtok": 0.03, "vendor": "zhipu", "source": "models.dev" },
+    "glm-5.4": { "input": 1.2, "output": 4.2, "cacheReadMtok": 0.3, "vendor": "zhipu", "source": "models.dev" },
     "glm-5.2": { "input": 0.76, "output": 2.42, "cacheReadMtok": 0.14, "vendor": "zhipu", "source": "openrouter" },
     "glm-5.1": { "input": 0.966, "output": 3.036, "cacheReadMtok": 0.1794, "vendor": "zhipu", "source": "openrouter" },
     "glm-5": { "input": 0.95, "output": 2.55, "cacheReadMtok": 0.2, "vendor": "zhipu", "source": "openrouter" },
@@ -114,6 +115,7 @@
     "deepseek/deepseek-v4-flash-fast": { "input": 0.28, "output": 0.56, "cacheReadMtok": 0.07, "cacheWriteMtok": 0, "vendor": "deepseek", "source": "command-code-catalog" },
     "deepseek/deepseek-v4.1-flash": { "input": 0.15, "output": 0.6, "cacheReadMtok": 0.003, "cacheWriteMtok": 0, "vendor": "deepseek", "source": "command-code-catalog" },
     "deepseek/deepseek-v4.1-flash-fast": { "input": 0.16, "output": 0.58, "cacheReadMtok": 0.016, "cacheWriteMtok": 0, "vendor": "deepseek", "source": "command-code-catalog" },
+    "deepseek-v4.1-flash": { "input": 0.12, "output": 0.48, "cacheReadMtok": 0.0024, "cacheWriteMtok": 0, "vendor": "deepseek", "source": "opencode-zen" },
     "moonshotai/Kimi-K3": { "input": 3, "output": 15, "cacheReadMtok": 0.3, "cacheWriteMtok": 0, "vendor": "moonshotai", "source": "command-code-catalog" },
     "moonshotai/Kimi-K2.7-Code-Highspeed": { "input": 1.9, "output": 8, "cacheReadMtok": 0.38, "cacheWriteMtok": 0, "vendor": "moonshotai", "source": "command-code-catalog" },
     "moonshotai/Kimi-K2.5": { "input": 0.6, "output": 3, "cacheReadMtok": 0.1, "cacheWriteMtok": 0, "vendor": "moonshotai", "source": "command-code-catalog" },
