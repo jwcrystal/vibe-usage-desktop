@@ -1,9 +1,12 @@
-# vibe-usage-desktop
+# Vibe Usage Desktop
 
 [English](README.md) | 繁體中文
 
-[vibe-usage-local-server](https://github.com/jwcrystal/vibe-usage-local-server) 的
-跨平台桌面外殼（macOS / Windows / Linux）——Electron 應用，內嵌零依賴本地伺服器並顯示其 dashboard。
+Vibe Usage Desktop 是 vibe-usage 生態的跨平台桌面版（macOS / Windows / Linux）：
+內嵌 [vibe-usage-local-server](https://github.com/jwcrystal/vibe-usage-local-server)，
+並打包我們維護、負責收集用量的
+[vibe-usage CLI fork](https://github.com/jwcrystal/vibe-usage)，再加上系統匣／
+選單列讀數與 dashboard 視窗。
 
 - 系統匣圖示 + 選單：開啟 dashboard、登入自啟、結束；macOS 選單列以雙行顯示
   dashboard 所選區間的費用與 Token 總計（其他平台：同樣數字顯示在 tooltip）
@@ -42,6 +45,16 @@
 ### 展開 Dashboard
 
 ![展開的 Dashboard，顯示每小時趨勢、分時活躍熱力圖、用量分布與詳細紀錄](docs/screenshots/dashboard.png)
+
+## 本專案與 vendored 部分
+
+- **本專案擁有：** Electron 外殼——系統匣／選單列讀數、彈出面板、登入啟動器、
+  打包與 About 視窗。
+- **Vendored：** `server/`（來自 vibe-usage-local-server）與 `cli/`
+  （我們從 vibe-cafe/vibe-usage fork 出來）。兩者都是已提交的快照，不在本
+  repo 內修改。
+- **共用、不重複：** 資料檔 `~/.vibe-usage-server/data.json`、`~/.vibe-usage`
+  下的 CLI 設定，以及價格表。
 
 ## 安裝
 

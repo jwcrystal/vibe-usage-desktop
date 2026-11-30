@@ -1,10 +1,13 @@
-# vibe-usage-desktop
+# Vibe Usage Desktop
 
 English | [繁體中文](README.zh-TW.md)
 
-Cross-platform desktop shell (macOS / Windows / Linux) for
+Vibe Usage Desktop is the cross-platform (macOS / Windows / Linux) desktop app
+for the vibe-usage ecosystem. It embeds
 [vibe-usage-local-server](https://github.com/jwcrystal/vibe-usage-local-server)
-— Electron app that embeds the zero-dependency local server and shows its dashboard.
+and bundles our [vibe-usage CLI fork](https://github.com/jwcrystal/vibe-usage)
+that collects the usage, then adds the tray / menu-bar readout and the
+dashboard window on top.
 
 - Tray icon + menu: open dashboard, launch at login, quit; on macOS the menu
   bar shows the dashboard's selected-range cost and token totals as two
@@ -48,6 +51,17 @@ Cross-platform desktop shell (macOS / Windows / Linux) for
 ### Expanded dashboard
 
 ![Expanded dashboard with hourly trends, activity heatmap, usage distributions, and detailed records](docs/screenshots/dashboard.png)
+
+## What this repo owns vs vendors
+
+- **Owned here:** the Electron shell — tray / menu-bar readout, the popover
+  panel, login launchers, packaging, and the About window.
+- **Vendored:** `server/` (from vibe-usage-local-server) and `cli/` (our fork
+  of vibe-cafe/vibe-usage). Both are committed snapshots; they are not edited
+  in this repo.
+- **Shared, not duplicated:** the data file
+  `~/.vibe-usage-server/data.json`, the CLI config under `~/.vibe-usage`, and
+  the price table.
 
 ## Setup
 
