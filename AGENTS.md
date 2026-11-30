@@ -18,3 +18,9 @@
 ## cli/ vendor 來源
 
 `cli/` 由 `scripts/sync-cli.sh` 從 sibling checkout 的 HEAD vendor——來源應為本專案 fork `jwcrystal/vibe-usage`（基於 `vibe-cafe/vibe-usage`）。對 CLI 的修改進 fork 的分支，不要直接改 `cli/`（會被下次 sync 蓋掉）。
+
+## 命名
+
+- repo、`productName`、`appId`（`ai.vibeusage.desktop`）與 package name 維持現名：本專案是 vibe-usage 生態的桌面層，不是獨立品牌。
+- 「看起來只是 fork」用 README 的定位與 provenance 解決；不要為此改 `appId`／`productName`——macOS 會視為新 App（權限、登入項目重來），Windows 安裝器也會失去升級路徑。
+- 真要分家，先處理 fork 的 CLI（套件名仍是 `@vibe-cafe/vibe-usage`），再只改 GitHub repo slug，最後才談 app 身分與 migration。
