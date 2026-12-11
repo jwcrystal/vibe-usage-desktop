@@ -442,9 +442,13 @@ function trayCostDelta(curCost, prices) {
 // A product without a 5h window (pay-as-you-go Command Code) falls back to
 // its most constrained one. The warning colour still tracks the tightest
 // window, so a spent weekly/monthly pool is never hidden by a calm 5h.
-// The subscription tier rides along as `plan` for the row's badge.
+// The subscription tier and reset credits ride along as `plan` and `credits`
+// for the row's badges.
 function trayQuotaSummary(snapshots, now = Date.now()) {
   const enabled = new Set(quotaSyncEnabled());
+  // M/D HH:MM in 24h everywhere: year, seconds and 上午/下午 markers add
+  // nothing at a glance.
+  const dtOpts = { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false };
   return QUOTA_PRODUCTS.filter((p) => enabled.has(p.id)).map(({ id, label }) => {
     const matches = snapshots.filter((s) => s.id === id);
     // The plan is an account fact, not a per-window number, so one badge can
@@ -452,16 +456,40 @@ function trayQuotaSummary(snapshots, now = Date.now()) {
     // agrees; a mixed Pro/Max pair drops it rather than let it lie.
     const plans = [...new Set(matches.map((s) => s.planLabel).filter(Boolean))];
     const plan = plans.length === 1 ? plans[0] : '';
+    // Reset credits follow the plan's agreement rule for the same reason:
+    // the chip speaks for the whole row, so a disagreed count hides it.
+    // Omission is "unknown", not zero (the CLI writes only positive counts),
+    // so a host without the field doesn't veto an agreed value.
+    const counts = [...new Set(matches.map((s) => s.resetCredits)
+      .filter((v) => Number.isInteger(v) && v >= 0))];
+    const credits = counts.length === 1 && counts[0] > 0 ? counts[0] : 0;
+    let creditTip = '';
+    if (credits) {
+      const lines = [...new Set(matches
+        .filter((s) => s.resetCredits === credits)
+        .flatMap((s) => s.resetCreditsAt || []))].map((iso) => {
+        const d = new Date(iso);
+        return Number.isNaN(d.getTime()) ? '' : d.toLocaleString('zh-TW', dtOpts);
+      }).filter(Boolean);
+      if (lines.length) creditTip = '重置券到期日\n' + lines.join('\n');
+    }
+    // Hostnames only earn their place when hosts actually differ — the rule
+    // the dashboard's quota foot follows.
+    const multiHost = new Set(matches.map((s) => s.hostname)).size > 1;
     const details = [];
     const meters = matches.flatMap((s) => {
       if (s.status !== 'ok') return [];
       return (s.meters || []).filter((m) => Number.isFinite(m.utilization))
         .map((m) => ({ ...m, snapshot: s }));
     }).sort((a, b) => b.utilization - a.utilization);
-    if (!meters.length) return { label, plan, note: '未取得', remaining: null, tone: '', tip: '' };
+    if (!meters.length) {
+      return { label, plan, credits, note: '未取得', remaining: null, tone: '', tip: creditTip };
+    }
     for (const m of meters) {
-      details.push((m.snapshot.hostname ? m.snapshot.hostname + ' · ' : '') + m.label
-        + '：剩餘 ' + Math.round(100 - m.utilization) + '%');
+      // The row's own value already says 剩餘, so the compact "label: NN%"
+      // segments stay on one line even with three windows.
+      details.push((multiHost && m.snapshot.hostname ? m.snapshot.hostname + ' · ' : '') + m.label
+        + ': ' + Math.round(100 - m.utilization) + '%');
     }
     // meters is sorted by utilisation desc, so meters[0] is the tightest.
     const tightest = meters[0];
@@ -471,15 +499,14 @@ function trayQuotaSummary(snapshots, now = Date.now()) {
     const asOf = Date.parse(meter.snapshot.dataAsOf || meter.snapshot.fetchedAt);
     const stale = !Number.isFinite(asOf) || now - asOf > 5 * 60000;
     const resetText = Number.isFinite(reset)
-      ? (reset <= now ? '重置待更新' : new Date(reset).toLocaleString('zh-TW', {
-        month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false,
-      }) + ' 重置') : '重置時間未知';
+      ? (reset <= now ? '重置待更新' : new Date(reset).toLocaleString('zh-TW', dtOpts) + ' 重置')
+      : '重置時間未知';
     return {
-      label, plan, remaining: Math.round(remaining),
+      label, plan, credits, remaining: Math.round(remaining),
       note: meter.label + ' · ' + resetText + (stale ? ' · 舊資料' : ''),
       tone: tightest.utilization >= 95 ? 'full' : tightest.utilization >= 80 ? 'warn' : '',
-      tip: details.join('\n') + '\n資料時間：' + (Number.isFinite(asOf)
-        ? new Date(asOf).toLocaleString('zh-TW') : '未知'),
+      tip: details.join(multiHost ? '\n' : ' · ')
+        + (creditTip ? '\n' + creditTip : ''),
     };
   });
 }
@@ -675,6 +702,15 @@ const PANEL_PAGE = `<!doctype html><html><head><meta charset="utf-8"><style>
   .qname { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
   .qlabel { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .qplan { flex-shrink: 0; background: #2f2f2f; color: #d4d4d4; border-radius: 4px; padding: 1px 6px; font-size: 9px; font-weight: 600; }
+  .qchip { flex-shrink: 0; color: #fbbf24; background: rgba(251,191,36,.13); border-radius: 999px; padding: 1px 7px; font-size: 9px; font-weight: 600; }
+  [data-tip] { cursor: help; }
+  #tip {
+    position: fixed; z-index: 10; left: 0; top: 0; max-width: 264px; padding: 6px 9px;
+    background: #252526; color: #d4d4d4; border: 1px solid #3c3c3c; border-radius: 4px;
+    font-size: 11px; line-height: 1.5; white-space: pre-line; font-variant-numeric: tabular-nums;
+    pointer-events: none; opacity: 0; transition: opacity .1s;
+  }
+  #tip.show { opacity: 1; }
   .qvalue { font-weight: 600; color: #33cc99; font-variant-numeric: tabular-nums; }
   .qvalue.warn { color: #fbbf24; }
   .qvalue.full { color: #f87171; }
@@ -723,8 +759,34 @@ const PANEL_PAGE = `<!doctype html><html><head><meta charset="utf-8"><style>
     <button id="open">Open Dashboard</button>
   </div>
   <div id="ver"><span class="ver-num"></span></div>
-</div><script>
+</div>
+<div id="tip"></div><script>
+  // Instant hover tips mirroring the dashboard's data-tip system: the native
+  // title attribute waits ~1s to appear and the 60s re-render cancels it.
+  const tip = document.getElementById('tip');
+  const card = document.getElementById('card');
+  let tipTarget = null;
+  function hideTip() { tipTarget = null; tip.classList.remove('show'); }
+  function moveTip(x, y) {
+    const r = tip.getBoundingClientRect();
+    tip.style.left = Math.max(4, Math.min(x + 12, window.innerWidth - r.width - 4)) + 'px';
+    tip.style.top = Math.max(4, Math.min(y + 16, window.innerHeight - r.height - 4)) + 'px';
+  }
+  card.addEventListener('pointerover', (e) => {
+    const t = e.target.closest('[data-tip]');
+    if (t && t !== tipTarget) {
+      tipTarget = t;
+      tip.textContent = t.dataset.tip;
+      tip.classList.add('show');
+      moveTip(e.clientX, e.clientY);
+    }
+  });
+  card.addEventListener('pointermove', (e) => { if (tipTarget) moveTip(e.clientX, e.clientY); });
+  card.addEventListener('pointerout', (e) => {
+    if (tipTarget && !tipTarget.contains(e.relatedTarget)) hideTip();
+  });
   function renderPanel(o) {
+    hideTip(); // the rows below are rebuilt every push; never strand a tip on a detached node
     document.getElementById('label').textContent = o.label;
     document.querySelectorAll('#chips button').forEach((b) => {
       const k = b.dataset.kind;
@@ -822,7 +884,7 @@ const PANEL_PAGE = `<!doctype html><html><head><meta charset="utf-8"><style>
     quotas.hidden = o.quotas.length === 0;
     for (const q of o.quotas) {
       const item = document.createElement('div');
-      item.title = q.tip;
+      if (q.tip) item.dataset.tip = q.tip;
       const row = document.createElement('div');
       row.className = 'qrow';
       // The subscription tier rides beside the product name, the way the
@@ -839,6 +901,12 @@ const PANEL_PAGE = `<!doctype html><html><head><meta charset="utf-8"><style>
         plan.className = 'qplan';
         plan.textContent = q.plan;
         name.append(plan);
+      }
+      if (q.credits) {
+        const chip = document.createElement('span');
+        chip.className = 'qchip';
+        chip.textContent = '重置券 ×' + q.credits;
+        name.append(chip);
       }
       const value = document.createElement('span');
       value.className = 'qvalue ' + (q.remaining === null ? 'unknown' : q.tone);
