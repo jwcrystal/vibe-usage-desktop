@@ -1,6 +1,6 @@
 {
   "name": "vibe-usage-desktop",
-  "version": "0.5.27",
+  "version": "0.5.28",
   "description": "Cross-platform desktop app for the vibe-usage ecosystem: Electron tray + embedded local API/dashboard (macOS / Windows / Linux).",
   "license": "MIT",
   "repository": {
